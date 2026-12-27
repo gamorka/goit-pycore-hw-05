@@ -1,3 +1,21 @@
+from functools import wraps
+
+
+def input_error(func):
+    @wraps(func)
+    def inner(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except KeyError:
+            return "Contact not found."
+        except ValueError:
+            return "Enter the argument for the command"
+        except IndexError:
+            return "Enter the argument for the command"
+
+    return inner
+
+
 def parse_input(user_input):
     parts = user_input.strip().split()
     if not parts:
@@ -6,34 +24,30 @@ def parse_input(user_input):
     return cmd.lower(), args
 
 
+@input_error
 def add_contact(args, contacts):
-    if len(args) != 2:
-        return "Invalid command. Usage: add [name] [phone]"
-    name, phone = args
+    name, phone = args  # ValueError, if not exactly 2 arguments
     contacts[name.capitalize()] = phone
     return "Contact added."
 
 
+@input_error
 def change_contact(args, contacts):
-    if len(args) != 2:
-        return "Invalid command. Usage: change [name] [new phone]"
-    name, phone = args
+    name, phone = args  # ValueError
     name = name.capitalize()
     if name not in contacts:
-        return f"Contact '{name}' not found."
+        raise KeyError(name)
     contacts[name] = phone
     return "Contact updated."
 
 
+@input_error
 def show_phone(args, contacts):
-    if len(args) != 1:
-        return "Invalid command. Usage: phone [name]"
-    name = args[0].capitalize()
-    if name not in contacts:
-        return f"Contact '{name}' not found."
-    return contacts[name]
+    name = args[0].capitalize()  # IndexError, if no name
+    return contacts[name]        # KeyError, if no such contact
 
 
+@input_error
 def show_all(contacts):
     if not contacts:
         return "No contacts saved."
